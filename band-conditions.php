@@ -1,0 +1,95 @@
+<?php
+/**
+ * Plugin Name:       Band Conditions Dashboard
+ * Plugin URI:        https://github.com/MM0ZIF-WX/Band-Conditions-Dashboard
+ * Description:       Live HF band conditions and solar indices for amateur radio — solar flux, K/A indices, day/night band ratings and VHF openings — via a shortcode. Data from N0NBH (hamqsl.com) with NOAA SWPC as fallback.
+ * Version:           1.0.0
+ * Requires at least: 6.0
+ * Requires PHP:      7.4
+ * Author:            Marcus Hazel-McGown (MM0ZIF)
+ * Author URI:        https://mm0zif.radio/
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       band-conditions
+ * Domain Path:       /languages
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'BANDCOND_VERSION', '1.0.0' );
+define( 'BANDCOND_PLUGIN_FILE', __FILE__ );
+define( 'BANDCOND_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'BANDCOND_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'BANDCOND_OPTION', 'bandcond_options' );
+define( 'BANDCOND_TRANSIENT', 'bandcond_data' );
+
+require_once BANDCOND_PLUGIN_DIR . 'includes/class-bandcond-fetcher.php';
+require_once BANDCOND_PLUGIN_DIR . 'includes/class-bandcond-admin.php';
+require_once BANDCOND_PLUGIN_DIR . 'includes/class-bandcond-shortcode.php';
+
+/**
+ * Default settings.
+ *
+ * @return array
+ */
+function bandcond_default_options() {
+	return array(
+		'feed_url'      => 'https://www.hamqsl.com/solarxml/',
+		'latitude'      => 58.21,
+		'longitude'     => -6.39,
+		'cache_minutes' => 30,
+		'show_indices'  => 1,
+		'show_bands'    => 1,
+		'show_vhf'      => 1,
+	);
+}
+
+/**
+ * Get the plugin settings, merged over defaults.
+ *
+ * @return array
+ */
+function bandcond_get_options() {
+	$saved = get_option( BANDCOND_OPTION, array() );
+	if ( ! is_array( $saved ) ) {
+		$saved = array();
+	}
+	return wp_parse_args( $saved, bandcond_default_options() );
+}
+
+/**
+ * Activation: seed the default options.
+ */
+function bandcond_activate() {
+	if ( false === get_option( BANDCOND_OPTION ) ) {
+		add_option( BANDCOND_OPTION, bandcond_default_options() );
+	}
+}
+register_activation_hook( __FILE__, 'bandcond_activate' );
+
+/**
+ * Deactivation: drop the cached data (options stay, so settings survive).
+ */
+function bandcond_deactivate() {
+	delete_transient( BANDCOND_TRANSIENT );
+}
+register_deactivation_hook( __FILE__, 'bandcond_deactivate' );
+
+/**
+ * Boot the admin and shortcode handlers.
+ */
+function bandcond_init() {
+	BandCond_Admin::init();
+	BandCond_Shortcode::init();
+}
+add_action( 'init', 'bandcond_init' );
+
+/**
+ * Load translations.
+ */
+function bandcond_load_textdomain() {
+	load_plugin_textdomain( 'band-conditions', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+}
+add_action( 'plugins_loaded', 'bandcond_load_textdomain' );
