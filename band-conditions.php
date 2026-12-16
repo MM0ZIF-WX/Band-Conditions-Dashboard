@@ -3,7 +3,7 @@
  * Plugin Name:       Band Conditions Dashboard
  * Plugin URI:        https://github.com/MM0ZIF-WX/Band-Conditions-Dashboard
  * Description:       Live HF band conditions and solar indices for amateur radio — solar flux, K/A indices, day/night band ratings, VHF openings and VOACAP path forecasts — via a shortcode. Data from N0NBH (hamqsl.com) with NOAA SWPC as fallback; VOACAP monthly medians via the DXtron public API.
- * Version:           1.1.1
+ * Version:           1.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Marcus Hazel-McGown (MM0ZIF)
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BANDCOND_VERSION', '1.1.1' );
+define( 'BANDCOND_VERSION', '1.2.0' );
 define( 'BANDCOND_PLUGIN_FILE', __FILE__ );
 define( 'BANDCOND_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BANDCOND_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -29,6 +29,10 @@ require_once BANDCOND_PLUGIN_DIR . 'includes/class-bandcond-fetcher.php';
 require_once BANDCOND_PLUGIN_DIR . 'includes/class-bandcond-admin.php';
 require_once BANDCOND_PLUGIN_DIR . 'includes/class-bandcond-shortcode.php';
 require_once BANDCOND_PLUGIN_DIR . 'includes/class-bandcond-voacap.php';
+require_once BANDCOND_PLUGIN_DIR . 'includes/class-bandcond-github-updater.php';
+
+// Automatic version updates from published GitHub releases for MM0ZIF-WX/Band-Conditions-Dashboard.
+BandCond_GitHub_Updater::init( BANDCOND_PLUGIN_FILE, BANDCOND_VERSION, 'MM0ZIF-WX/Band-Conditions-Dashboard' );
 
 /**
  * Default settings.

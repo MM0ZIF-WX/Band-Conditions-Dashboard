@@ -4,7 +4,7 @@ Tags:              amateur radio, ham radio, propagation, solar, HF, band condit
 Requires at least: 6.0
 Tested up to:      6.9
 Requires PHP:      7.4
-Stable tag:        1.1.1
+Stable tag:        1.2.0
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,9 @@ The ratings are generic, current guidance for all paths. The VOACAP forecasts ar
 Once a month per path (cached server-side), or immediately when you change power, required SNR, antennas or station/path coordinates in Settings > Band Conditions. Use "Fetch now" next to a path in the VOACAP path status table to force a refresh.
 
 == Changelog ==
+
+= 1.2.0 =
+* GitHub auto-updates: the plugin now checks published GitHub releases (MM0ZIF-WX/Band-Conditions-Dashboard) and offers new versions through the normal WordPress update screen, no manual downloads needed. Successful checks are cached for six hours; an optional read-only token can be defined as BANDCOND_GITHUB_TOKEN in wp-config.php for private-repo rate limits (not needed for this public repo).
 
 = 1.1.1 =
 * Fix the default HamQSL feed URL: `solarxml.php` (the previous `solarxml/` path returns 404, which forced the NOAA fallback). Installs that still hold the old saved URL are corrected automatically on the next page load.
