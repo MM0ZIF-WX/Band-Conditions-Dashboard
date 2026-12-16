@@ -39,20 +39,38 @@ class BandCond_Shortcode {
 	/**
 	 * Render the shortcode.
 	 *
-	 * Attributes: show="all|indices|bands|vhf", title="...".
+	 * Attributes: show="all|indices|bands|vhf|paths", title="...",
+	 * paths="slug,slug", default_path="slug" (paths block only).
 	 *
 	 * @param array $atts Shortcode attributes.
 	 * @return string HTML.
 	 */
 	public static function render( $atts ) {
+		$title_explicit = is_array( $atts ) && isset( $atts['title'] );
 		$atts = shortcode_atts(
 			array(
-				'show'  => 'all',
-				'title' => __( 'Band Conditions', 'band-conditions' ),
+				'show'         => 'all',
+				'title'        => '',
+				'paths'        => '',
+				'default_path' => '',
 			),
 			$atts,
 			'band_conditions'
 		);
+
+		$show = strtolower( trim( (string) $atts['show'] ) );
+
+		if ( 'paths' === $show ) {
+			return BandCond_Voacap::render_paths(
+				array(
+					'title'        => $title_explicit ? (string) $atts['title'] : __( 'HF path forecasts (VOACAP)', 'band-conditions' ),
+					'paths'        => (string) $atts['paths'],
+					'default_path' => (string) $atts['default_path'],
+				)
+			);
+		}
+
+		$atts['title'] = $title_explicit ? (string) $atts['title'] : __( 'Band Conditions', 'band-conditions' );
 
 		$options = bandcond_get_options();
 		$data    = BandCond_Fetcher::get_data();
@@ -64,7 +82,6 @@ class BandCond_Shortcode {
 			BANDCOND_VERSION
 		);
 
-		$show = strtolower( trim( (string) $atts['show'] ) );
 		$html = '<div class="bc-wrap">';
 
 		if ( '' !== trim( (string) $atts['title'] ) ) {

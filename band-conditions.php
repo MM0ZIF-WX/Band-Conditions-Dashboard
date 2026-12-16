@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Band Conditions Dashboard
  * Plugin URI:        https://github.com/MM0ZIF-WX/Band-Conditions-Dashboard
- * Description:       Live HF band conditions and solar indices for amateur radio — solar flux, K/A indices, day/night band ratings and VHF openings — via a shortcode. Data from N0NBH (hamqsl.com) with NOAA SWPC as fallback.
- * Version:           1.0.0
+ * Description:       Live HF band conditions and solar indices for amateur radio — solar flux, K/A indices, day/night band ratings, VHF openings and VOACAP path forecasts — via a shortcode. Data from N0NBH (hamqsl.com) with NOAA SWPC as fallback; VOACAP monthly medians via the DXtron public API.
+ * Version:           1.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Marcus Hazel-McGown (MM0ZIF)
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BANDCOND_VERSION', '1.0.0' );
+define( 'BANDCOND_VERSION', '1.1.0' );
 define( 'BANDCOND_PLUGIN_FILE', __FILE__ );
 define( 'BANDCOND_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BANDCOND_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -28,6 +28,7 @@ define( 'BANDCOND_TRANSIENT', 'bandcond_data' );
 require_once BANDCOND_PLUGIN_DIR . 'includes/class-bandcond-fetcher.php';
 require_once BANDCOND_PLUGIN_DIR . 'includes/class-bandcond-admin.php';
 require_once BANDCOND_PLUGIN_DIR . 'includes/class-bandcond-shortcode.php';
+require_once BANDCOND_PLUGIN_DIR . 'includes/class-bandcond-voacap.php';
 
 /**
  * Default settings.
@@ -39,10 +40,16 @@ function bandcond_default_options() {
 		'feed_url'      => 'https://www.hamqsl.com/solarxml/',
 		'latitude'      => 58.21,
 		'longitude'     => -6.39,
-		'cache_minutes' => 30,
-		'show_indices'  => 1,
-		'show_bands'    => 1,
-		'show_vhf'      => 1,
+		'cache_minutes'        => 30,
+		'show_indices'         => 1,
+		'show_bands'           => 1,
+		'show_vhf'             => 1,
+		'station_label'        => '',
+		'voacap_power_w'       => 100,
+		'voacap_required_snr'  => 67,
+		'voacap_tx_antenna'    => 'isotrope',
+		'voacap_rx_antenna'    => 'swwhip.voa',
+		'voacap_paths'         => BandCond_Voacap::default_paths(),
 	);
 }
 
@@ -74,6 +81,7 @@ register_activation_hook( __FILE__, 'bandcond_activate' );
  */
 function bandcond_deactivate() {
 	delete_transient( BANDCOND_TRANSIENT );
+	BandCond_Voacap::unschedule_prewarm();
 }
 register_deactivation_hook( __FILE__, 'bandcond_deactivate' );
 
@@ -83,6 +91,7 @@ register_deactivation_hook( __FILE__, 'bandcond_deactivate' );
 function bandcond_init() {
 	BandCond_Admin::init();
 	BandCond_Shortcode::init();
+	BandCond_Voacap::init();
 }
 add_action( 'init', 'bandcond_init' );
 

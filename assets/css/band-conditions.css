@@ -134,3 +134,88 @@
 	color: #646970;
 	font-style: italic;
 }
+
+/* VOACAP path forecasts ([band_conditions show="paths"]). */
+.voacap-wrap {
+	border: 1px solid var(--line, #dcdcde);
+	border-radius: 14px;
+	background: var(--paper, #f7f9fb);
+	padding: 16px 18px;
+	margin: 18px 0;
+}
+
+.voacap-wrap h2 {
+	margin-top: 0;
+}
+
+.voacap-path-btns {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 10px 0;
+}
+
+.voacap-path-btn {
+	border: 1px solid var(--line-strong, #b6bfc4);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--ink, #10233b);
+	padding: 6px 12px;
+	font-size: 0.92rem;
+	cursor: pointer;
+}
+
+.voacap-path-btn[aria-pressed="true"] {
+	background: #10233b;
+	border-color: #10233b;
+	color: #fff;
+}
+
+.voacap-verdict {
+	font-size: 1.08rem;
+	line-height: 1.45;
+}
+
+.voacap-tablewrap {
+	overflow-x: auto;
+}
+
+.voacap-heat {
+	border-collapse: collapse;
+	font-size: 11px;
+	table-layout: fixed;
+	width: 100%;
+}
+
+.voacap-heat th,
+.voacap-heat td {
+	border: 1px solid rgba(16, 35, 59, 0.14);
+	padding: 3px 2px;
+	text-align: center;
+	color: #10233b;
+}
+
+.voacap-heat th:first-child {
+	width: 44px;
+}
+
+.voacap-legend {
+	font-size: 0.88rem;
+	color: var(--muted, #646970);
+}
+
+.voacap-heat th {
+	background: rgba(16, 35, 59, 0.06);
+	font-weight: 600;
+}
+
+.voacap-heat td.voacap-now-col,
+.voacap-heat th.voacap-now-col {
+	box-shadow: inset 0 0 0 2px #10233b;
+}
+
+.voacap-meta {
+	font-size: 0.88rem;
+	color: var(--muted, #646970);
+	margin-bottom: 0;
+}
