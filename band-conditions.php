@@ -3,7 +3,7 @@
  * Plugin Name:       Band Conditions Dashboard
  * Plugin URI:        https://github.com/MM0ZIF-WX/Band-Conditions-Dashboard
  * Description:       Live HF band conditions and solar indices for amateur radio — solar flux, K/A indices, day/night band ratings, VHF openings and VOACAP path forecasts — via a shortcode. Data from N0NBH (hamqsl.com) with NOAA SWPC as fallback; VOACAP monthly medians via the DXtron public API.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Marcus Hazel-McGown (MM0ZIF)
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BANDCOND_VERSION', '1.1.0' );
+define( 'BANDCOND_VERSION', '1.1.1' );
 define( 'BANDCOND_PLUGIN_FILE', __FILE__ );
 define( 'BANDCOND_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BANDCOND_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -37,7 +37,7 @@ require_once BANDCOND_PLUGIN_DIR . 'includes/class-bandcond-voacap.php';
  */
 function bandcond_default_options() {
 	return array(
-		'feed_url'      => 'https://www.hamqsl.com/solarxml/',
+		'feed_url'      => 'https://www.hamqsl.com/solarxml.php',
 		'latitude'      => 58.21,
 		'longitude'     => -6.39,
 		'cache_minutes'        => 30,
@@ -65,6 +65,23 @@ function bandcond_get_options() {
 	}
 	return wp_parse_args( $saved, bandcond_default_options() );
 }
+
+/**
+ * One-time correction: installs before 1.1.1 saved the HamQSL feed
+ * URL without the .php extension (which 404s and forces the NOAA
+ * fallback). If the saved value is still that exact old default,
+ * correct it in place and drop the cached fallback data. Custom
+ * feed URLs are never touched.
+ */
+function bandcond_fix_feed_url() {
+	$saved = get_option( BANDCOND_OPTION, false );
+	if ( is_array( $saved ) && isset( $saved['feed_url'] ) && 'https://www.hamqsl.com/solarxml/' === trim( (string) $saved['feed_url'] ) ) {
+		$saved['feed_url'] = 'https://www.hamqsl.com/solarxml.php';
+		update_option( BANDCOND_OPTION, $saved, false );
+		delete_transient( BANDCOND_TRANSIENT );
+	}
+}
+add_action( 'init', 'bandcond_fix_feed_url', 20 );
 
 /**
  * Activation: seed the default options.

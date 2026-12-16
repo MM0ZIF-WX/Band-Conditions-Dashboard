@@ -4,7 +4,7 @@ Tags:              amateur radio, ham radio, propagation, solar, HF, band condit
 Requires at least: 6.0
 Tested up to:      6.9
 Requires PHP:      7.4
-Stable tag:        1.1.0
+Stable tag:        1.1.1
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,9 @@ The ratings are generic, current guidance for all paths. The VOACAP forecasts ar
 Once a month per path (cached server-side), or immediately when you change power, required SNR, antennas or station/path coordinates in Settings > Band Conditions. Use "Fetch now" next to a path in the VOACAP path status table to force a refresh.
 
 == Changelog ==
+
+= 1.1.1 =
+* Fix the default HamQSL feed URL: `solarxml.php` (the previous `solarxml/` path returns 404, which forced the NOAA fallback). Installs that still hold the old saved URL are corrected automatically on the next page load.
 
 = 1.1.0 =
 * VOACAP path forecasts via `[band_conditions show="paths"]`: monthly-median REL % heatmap by band and UTC hour, with best-band-now and next-opening verdict, generated server-side via the DXtron public VOACAP API using the NOAA SWPC observed monthly sunspot number. Per-path monthly cache, hourly rotating pre-warm, stale last-good labelling.
